@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import { authenticate, requirePermission, requireRole } from '../middlewares/authenticate.middleware.js';
+import * as controller from '../controllers/rbac.controller.js';
+const router=Router();
+router.use(authenticate);
+router.get('/me',controller.myAccess);
+router.get('/roles',requirePermission('roles.read'),controller.roles);
+router.post('/roles',requirePermission('roles.manage'),requireRole('super-admin'),controller.createRole);
+router.patch('/roles/:roleId',requirePermission('roles.manage'),requireRole('super-admin'),controller.updateRole);
+router.delete('/roles/:roleId',requirePermission('roles.manage'),requireRole('super-admin'),controller.deleteRole);
+router.get('/users',requirePermission('users.read'),controller.users);
+router.put('/users/:userId/roles',requirePermission('users.assign_roles'),requireRole('super-admin'),controller.assignRoles);
+export default router;
